@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}System Logs - XAI SPM{% endblock %}
+
+{% block content %}
+<div class="mb-4 d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="fw-bold">Audit System Logs</h2>
+        <p class="text-muted">Complete history of system events and alerts</p>
+    </div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">Back to Admin Panel</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-dark text-white">
+                <tr>
+                    <th>Timestamp</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Event Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in logs %}
+                <tr>
+                    <td><small class="text-muted">{{ l.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</small></td>
+                    <td>
+                        {% if l.user %}
+                        <span class="badge bg-light text-dark fw-bold">{{ l.user.username }}</span>
+                        {% else %}
+                        <span class="text-muted small">System / Guest</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="fw-bold text-primary">{{ l.action }}</span>
+                    </td>
+                    <td>{{ l.details }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}View Project - XAI SPM{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-top mb-4">
+                <div>
+                    <h2 class="fw-bold">{{ project.name }}</h2>
+                    <span class="badge bg-light text-dark border">{{ project.domain }}</span>
+                    <span class="ms-2 text-muted">Created: {{ project.created_at.strftime('%Y-%m-%d') }}</span>
+                </div>
+                <div class="text-end">
+                    <a href="{{ url_for('project.export_pdf', project_id=project.id) }}" class="btn btn-outline-danger">
+                        <i class="bi bi-file-pdf me-1"></i>Download PDF
+                    </a>
+                </div>
+            </div>
+
+            <!-- Dashboard Comparison -->
+            <div class="row g-3 text-center mb-5">
+                <div class="col-md-3">
+                    <div class="p-3 bg-light rounded shadow-sm">
+                        <small class="text-muted d-block">EFFORT</small>
+                        <span class="h4 fw-bold">{{ project.predicted_effort }} PM</span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded shadow-sm">
+                        <small class="text-muted d-block text-uppercase">Estimated Cost (INR)</small>
+                        <span class="h2 fw-bold text-success">₹ {{ project.predicted_cost_inr | format_inr }}</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="p-3 bg-light rounded shadow-sm">
+                        <small class="text-muted d-block">SCHEDULE RISK</small>
+                        <span class="badge rounded-pill fs-6 
+                            {% if project.predicted_risk == 'High' %}badge-high
+                            {% elif project.predicted_risk == 'Medium' %}badge-medium
+                            {% else %}badge-low{% endif %}">
+                            {{ project.predicted_risk }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            {% if project.predicted_risk == 'High' %}
+            <div class="alert alert-danger d-flex align-items-center mb-4">
+                <i class="bi bi-exclamation-octagon-fill fs-3 me-3"></i>
+                <div>
+                    <strong>High Schedule Risk Detected!</strong> This project has identified potential triggers in
+                    requirement volatility and clarity. Immediate stakeholder monitoring is advised.
+                </div>
+            </div>
+            {% endif %}
+
+            <h4 class="fw-bold mt-4">XAI Explanation</h4>
+            <div class="p-4 rounded border-start border-4 border-warning bg-light mb-4 text-dark font-monospace">
+                "{{ human_explanation }}"
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>Influential Factor</th>
+                            <th>Individual Impact on Effort</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for factor in reg_explanation %}
+                        <tr>
+                            <td>{{ factor.feature.replace('_', ' ').title() }}</td>
+                            <td
+                                class="fw-bold {% if factor.contribution > 0 %}text-danger{% else %}text-success{% endif %}">
+                                {{ "%+.2f"|format(factor.contribution) }} PM
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Budget Management -->
+        <div class="card p-4">
+            <h4 class="fw-bold mb-4">Budget Variance Analysis</h4>
+
+            {% if project.actual_cost %}
+            <div class="row align-items-center g-4">
+                <div class="col-md-8">
+                    <table class="table table-bordered mb-0">
+                        <tr class="bg-light">
+                            <th>Metric</th>
+                            <th>Value (INR)</th>
+                        </tr>
+                        <tr>
+                            <td>Predicted Cost</td>
+                            <td>₹ {{ project.predicted_cost_inr | format_inr }}</td>
+                        </tr>
+                        <tr>
+                            <td>Actual Cost</td>
+                            <td class="fw-bold">₹ {{ project.actual_cost | format_inr }}</td>
+                        </tr>
+                        <tr
+                            class="{% if (project.cost_variance / project.predicted_cost_inr) * 100 > 10 %}table-danger{% else %}table-success{% endif %}">
+                            <td>Total Variance</td>
+                            <td class="fw-bold">₹ {{ project.cost_variance | format_inr }}</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-4 text-center">
+                    {% set v_perc = (project.cost_variance / project.predicted_cost_inr) * 100 %}
+                    {% if v_perc > 10 %}
+                    <div class="text-danger h1 mb-0"><i class="bi bi-graph-up-arrow"></i></div>
+                    <span class="badge bg-danger fs-6 mt-2">{{ "%.1f"|format(v_perc) }}% Overrun</span>
+                    {% elif v_perc < -10 %} <div class="text-success h1 mb-0"><i class="bi bi-graph-down-arrow"></i>
+                </div>
+                <span class="badge bg-success fs-6 mt-2">{{ "%.1f"|format(v_perc|abs) }}% Savings</span>
+                {% else %}
+                <div class="text-info h1 mb-0"><i class="bi bi-dash-circle"></i></div>
+                <span class="badge bg-info text-dark fs-6 mt-2">On Budget</span>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="p-5 text-center bg-light rounded border border-dashed">
+            <p class="text-muted mb-4">Project in progress. Update the budget below once the project is completed.</p>
+            <form action="{{ url_for('project.update_actual', project_id=project.id) }}" method="POST"
+                class="row justify-content-center">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <span class="input-group-text fw-bold">₹</span>
+                        <input type="number" step="1" name="actual_cost" class="form-control"
+                            placeholder="Enter Actual Total Cost (INR)" required>
+                        <button class="btn btn-primary" type="submit">Sync Actuals</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Sidebar Info -->
+<div class="col-lg-4">
+    <div class="card p-4 h-100 bg-light border-0 shadow-sm">
+        <h5 class="fw-bold mb-4">System Metadata</h5>
+        <div class="mb-4">
+            <label class="text-muted small d-block">MANAGED BY</label>
+            <span class="fw-bold"><i class="bi bi-person me-2"></i>{{ project.user.username }}</span>
+        </div>
+        <div class="mb-4">
+            <label class="text-muted small d-block">ML MODEL STATUS</label>
+            <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i> Active</span>
+        </div>
+        <hr>
+        <h6 class="fw-bold mb-3">Estimation Core Logic</h6>
+        <ul class="list-unstyled small text-muted lh-lg">
+            <li><i class="bi bi-arrow-right-short"></i> Baseline: Linear Regression</li>
+            <li><i class="bi bi-arrow-right-short"></i> Salary: ₹80,000 / Person-Month</li>
+            <li><i class="bi bi-arrow-right-short"></i> XAI: Local Feature Attribution</li>
+        </ul>
+    </div>
+</div>
+</div>
+{% endblock %}

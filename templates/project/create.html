@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}New Project - XAI SPM{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card p-4">
+            <h2 class="fw-bold mb-4">New Project Estimation</h2>
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+                <div class="row g-4 mb-4">
+                    <div class="col-md-8">
+                        <label class="form-label fw-bold">Project Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g., E-Commerce Scalability"
+                            required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Project Domain</label>
+                        <select name="domain" class="form-select">
+                            <option value="FinTech">FinTech</option>
+                            <option value="Healthcare">Healthcare</option>
+                            <option value="Retail">Retail</option>
+                            <option value="Enterprise">Enterprise</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Project Size (LOC)</label>
+                        <input type="number" name="project_size" class="form-control" value="50000" required>
+                        <div class="form-text">Lines of Code (min 1000)</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Team Size</label>
+                        <input type="number" name="team_size" class="form-control" value="10" required>
+                        <div class="form-text">Num. of Developers</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Team Experience (Yrs)</label>
+                        <input type="number" name="team_experience" class="form-control" step="0.1" value="5" required>
+                        <div class="form-text">Avg. team years</div>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Requirement Clarity</label>
+                        <select name="requirement_clarity" class="form-select">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Requirement Volatility (%)</label>
+                        <input type="number" name="requirement_volatility" class="form-control" value="15" required>
+                        <div class="form-text">Expected changes (0-50%)</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Methodology</label>
+                        <select name="development_methodology" class="form-select">
+                            <option value="Agile" selected>Agile</option>
+                            <option value="Waterfall">Waterfall</option>
+                            <option value="Hybrid">Hybrid</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-5">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Schedule Constraint</label>
+                        <select name="schedule_constraint" class="form-select">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="text-end">
+                    <a href="{{ url_for('project.dashboard') }}" class="btn btn-light px-4 me-2">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-5">Generate Prediction & Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

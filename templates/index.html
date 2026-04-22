@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Inputs - XAI SPM</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .btn-primary {
+            background-color: #4f46e5;
+            border: none;
+            padding: 12px;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: #4338ca;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .header-section {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 40px 0;
+            border-radius: 0 0 24px 24px;
+            margin-bottom: -40px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header-section text-center">
+        <h1 class="display-5 fw-bold">XAI Project Manager</h1>
+        <p class="lead opacity-75">Intelligent Effort, Cost & Risk Estimation</p>
+    </div>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card p-4 p-md-5">
+                    <form action="/predict" method="post">
+                        <div class="row g-4">
+                            <!-- Project Size -->
+                            <div class="col-md-6">
+                                <label for="project_size" class="form-label">Project Size (LOC)</label>
+                                <input type="number" class="form-control" id="project_size" name="project_size"
+                                    value="50000" required>
+                                <div class="form-text">Lines of project code (1k - 100k)</div>
+                            </div>
+
+                            <!-- Team Size -->
+                            <div class="col-md-6">
+                                <label for="team_size" class="form-label">Team Size</label>
+                                <input type="number" class="form-control" id="team_size" name="team_size" value="10"
+                                    required>
+                                <div class="form-text">Number of team members</div>
+                            </div>
+
+                            <!-- Experience -->
+                            <div class="col-md-6">
+                                <label for="team_experience" class="form-label">Team Experience (Years)</label>
+                                <input type="number" class="form-control" id="team_experience" name="team_experience"
+                                    step="0.1" value="5" required>
+                                <div class="form-text">Average experience in years</div>
+                            </div>
+
+                            <!-- Volatility -->
+                            <div class="col-md-6">
+                                <label for="requirement_volatility" class="form-label">Requirement Volatility
+                                    (%)</label>
+                                <input type="number" class="form-control" id="requirement_volatility"
+                                    name="requirement_volatility" value="15" required>
+                                <div class="form-text">Percentage of expected changes</div>
+                            </div>
+
+                            <!-- Clarity -->
+                            <div class="col-md-4">
+                                <label for="requirement_clarity" class="form-label">Requirement Clarity</label>
+                                <select class="form-select" id="requirement_clarity" name="requirement_clarity">
+                                    <option value="Low">Low</option>
+                                    <option value="Medium" selected>Medium</option>
+                                    <option value="High">High</option>
+                                </select>
+                            </div>
+
+                            <!-- Methodology -->
+                            <div class="col-md-4">
+                                <label for="development_methodology" class="form-label">Methodology</label>
+                                <select class="form-select" id="development_methodology" name="development_methodology">
+                                    <option value="Agile" selected>Agile</option>
+                                    <option value="Waterfall">Waterfall</option>
+                                    <option value="Hybrid">Hybrid</option>
+                                </select>
+                            </div>
+
+                            <!-- Constraint -->
+                            <div class="col-md-4">
+                                <label for="schedule_constraint" class="form-label">Schedule Constraint</label>
+                                <select class="form-select" id="schedule_constraint" name="schedule_constraint">
+                                    <option value="Low">Low</option>
+                                    <option value="Medium" selected>Medium</option>
+                                    <option value="High">High</option>
+                                </select>
+                            </div>
+
+                            <!-- Submit -->
+                            <div class="col-12 mt-5">
+                                <button type="submit" class="btn btn-primary w-100 py-3 shadow-sm">
+                                    Analyze Project & Generate Explanation
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="text-center mt-4 text-muted small">
+                    Academic XAI Demonstration System &bull; Version 2.0 (Bootstrap Upgrade)
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
